@@ -1,0 +1,316 @@
+/* ==========================================================
+   Registro de Buses - Tema crema y amarillo suave (JavaFX)
+   Uso: scene.getStylesheets().add(
+            getClass().getResource("/registro-buses.css").toExternalForm());
+   Clases opcionales:
+     .titulo            -> Label del encabezado
+     .boton-primario    -> Botón "Registrar"
+     .boton-secundario  -> Botón "Eliminar seleccionado"
+   ========================================================== */
+
+.root {
+
+    -crema-fondo:        #FBF7EC;
+    -crema-superficie:   #FFFDF7;
+    -crema-borde:        #E6DDC3;
+    -crema-borde-fuerte: #D3C69E;
+    -amarillo-suave:     #F4E6A6;
+    -amarillo-medio:     #EBD57F;
+    -amarillo-hover:     #E2C766;
+    -amarillo-pulsado:   #D6B954;
+    -amarillo-tenue:     #FAF1CB;
+    -texto:              #3B3526;
+    -texto-suave:        #8A8268;
+    -acento-foco:        #C9A93E;
+
+    -fx-background-color: -crema-fondo;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: -texto;
+
+
+    -fx-focus-color: -acento-foco;
+    -fx-faint-focus-color: #C9A93E33;
+    -fx-accent: -amarillo-medio;
+    -fx-base: -crema-fondo;
+    -fx-control-inner-background: -crema-superficie;
+}
+
+
+.label {
+    -fx-text-fill: -texto;
+}
+
+.titulo {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto;
+}
+
+
+.text-field {
+    -fx-background-color: -crema-superficie;
+    -fx-border-color: -crema-borde-fuerte;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 7px 10px;
+    -fx-text-fill: -texto;
+    -fx-prompt-text-fill: -texto-suave;
+    -fx-highlight-fill: -amarillo-suave;
+    -fx-highlight-text-fill: -texto;
+}
+
+.text-field:focused {
+    -fx-border-color: -acento-foco;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, #C9A93E55, 6, 0.0, 0, 0);
+}
+
+
+.combo-box-base {
+    -fx-background-color: -crema-superficie;
+    -fx-border-color: -crema-borde-fuerte;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.combo-box-base:hover {
+    -fx-border-color: -acento-foco;
+}
+
+.combo-box-base:focused {
+    -fx-border-color: -acento-foco;
+    -fx-border-width: 1.5px;
+}
+
+.combo-box-base > .arrow-button {
+    -fx-background-color: -amarillo-suave;
+    -fx-background-radius: 0 3px 3px 0;
+    -fx-padding: 0 10px;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -texto;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -texto;
+    -fx-padding: 6px 10px;
+}
+
+.combo-box-popup > .list-view {
+    -fx-background-color: -crema-superficie;
+    -fx-border-color: -crema-borde-fuerte;
+    -fx-background-insets: 0;
+    -fx-effect: dropshadow(gaussian, #3B352622, 8, 0.0, 0, 2);
+}
+
+.combo-box-popup > .list-view .list-cell {
+    -fx-background-color: -crema-superficie;
+    -fx-text-fill: -texto;
+    -fx-padding: 7px 10px;
+}
+
+.combo-box-popup > .list-view .list-cell:filled:hover {
+    -fx-background-color: -amarillo-tenue;
+    -fx-text-fill: -texto;
+}
+
+.combo-box-popup > .list-view .list-cell:filled:selected {
+    -fx-background-color: -amarillo-suave;
+    -fx-text-fill: -texto;
+}
+
+
+.button {
+    -fx-background-color: -crema-superficie;
+    -fx-border-color: -crema-borde-fuerte;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-text-fill: -texto;
+    -fx-padding: 7px 16px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -amarillo-tenue;
+    -fx-border-color: -acento-foco;
+}
+
+.button:pressed {
+    -fx-background-color: -amarillo-suave;
+}
+
+.button:focused {
+    -fx-border-color: -acento-foco;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.boton-primario {
+    -fx-background-color: -amarillo-medio;
+    -fx-border-color: -acento-foco;
+    -fx-font-weight: bold;
+}
+
+.boton-primario:hover {
+    -fx-background-color: -amarillo-hover;
+    -fx-border-color: -acento-foco;
+}
+
+.boton-primario:pressed {
+    -fx-background-color: -amarillo-pulsado;
+}
+
+
+.boton-secundario {
+    -fx-background-color: transparent;
+    -fx-border-color: -crema-borde-fuerte;
+}
+
+.boton-secundario:hover {
+    -fx-background-color: -amarillo-tenue;
+}
+
+.table-view {
+    -fx-background-color: -crema-superficie;
+    -fx-border-color: -crema-borde-fuerte;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 1px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -amarillo-suave;
+    -fx-background-radius: 3px 3px 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: -amarillo-suave;
+    -fx-size: 36px;
+    -fx-border-color: transparent -crema-borde-fuerte -crema-borde-fuerte transparent;
+    -fx-border-width: 0 1px 1px 0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -texto;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell {
+    -fx-background-color: -crema-superficie;
+    -fx-table-cell-border-color: transparent;
+    -fx-cell-size: 34px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FCF8EC;
+}
+
+.table-row-cell:filled:hover {
+    -fx-background-color: -amarillo-tenue;
+}
+
+.table-row-cell:filled:selected,
+.table-row-cell:filled:selected:focused {
+    -fx-background-color: -amarillo-suave;
+}
+
+.table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -texto;
+}
+
+.table-cell {
+    -fx-text-fill: -texto;
+    -fx-padding: 6px 10px;
+    -fx-alignment: CENTER-LEFT;
+}
+
+
+.table-view .placeholder .label {
+    -fx-text-fill: -texto-suave;
+    -fx-font-size: 14px;
+}
+
+.resumen-historial {
+    -fx-background-color: -amarillo-tenue;
+    -fx-border-color: -crema-borde-fuerte;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 10px 12px;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+    -fx-background-color: -crema-borde;
+    -fx-background-radius: 4px 4px 0 0;
+    -fx-padding: 6px 16px;
+}
+
+.tab-pane .tab:hover {
+    -fx-background-color: -amarillo-tenue;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: -amarillo-suave;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: -texto;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab-content-area {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -crema-borde-fuerte;
+    -fx-background-radius: 4px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -acento-foco;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+.tooltip {
+    -fx-background-color: -texto;
+    -fx-text-fill: -crema-fondo;
+    -fx-background-radius: 4px;
+}
+
+.dialog-pane {
+    -fx-background-color: -crema-fondo;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -amarillo-suave;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: -texto;
+}

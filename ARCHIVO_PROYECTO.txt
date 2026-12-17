@@ -1,0 +1,151 @@
+ARCHIVO_PROYECTO - Registro de Buses (JavaFX, MVC, MySQL)
+==========================================================
+
+1. FUNCIONAMIENTO
+-----------------
+Aplicación de escritorio para registrar buses de transporte público.
+Cada bus se identifica por su patente (clave única, sin distinguir
+mayúsculas) y almacena conductor, edad del conductor (18 a 75 años),
+tipo de micro y si es eléctrica (pregunta "¿Es electrico?" con opciones
+Sí / No).
+
+Tipos de micro disponibles:
+- Micro Oruga
+- Micro corta
+- Micro estandar
+
+Operaciones (CRUD contra MySQL):
+- Registrar: valida patente, conductor, edad (entera, 18-75), tipo y
+  eléctrica; la patente se normaliza a mayúsculas y no puede repetirse.
+  INSERT en la tabla buses.
+- Listar / filtrar: SELECT con filtro parcial por patente (sin distinguir
+  mayúsculas) y por tipo de micro (desplegable; sin selección = todos).
+- Editar seleccionado: carga el bus en el formulario y pasa a modo
+  edición. UPDATE por patente original; permite cambiar la patente,
+  rechaza duplicados y conserva el orden de registro (columna id).
+- Eliminar seleccionado: pide confirmación y ejecuta DELETE.
+- Errores de validación y de base de datos se muestran en un diálogo.
+
+Historial (pestaña "Historial"):
+- Registra automáticamente cada bus ingresado (REGISTRO), modificado
+  (MODIFICACION) y eliminado (ELIMINACION), guardando una copia de sus
+  datos y la fecha/hora del evento.
+- La pestaña muestra la tabla de eventos (del más reciente al más antiguo)
+  y el resumen:
+    Modificaciones = ? | total de buses = ? | Buses eliminados = ? |
+    Buses actualmente registrados = ?
+- Solo se registra MODIFICACION si los datos cambiaron realmente.
+- El evento de historial y la operación sobre buses se confirman en la
+  misma transacción: si falla uno, no se aplica ninguno.
+- "Actualizar historial" vuelve a consultar la base de datos.
+
+Requisitos:
+- JDK 21+ (el proyecto compila con Java 21).
+- Laragon con MySQL/MariaDB iniciado.
+- Base de datos creada con database/terminal_buses.sql.
+
+Puesta en marcha:
+  1. Iniciar MySQL en Laragon.
+  2. Ejecutar database/terminal_buses.sql en HeidiSQL/phpMyAdmin o:
+       mysql -u root < database/terminal_buses.sql
+     (si la base ya existía, el script agrega la tabla historial_buses y
+     crea un evento REGISTRO para los buses actuales que aún no lo tengan)
+  3. Completar las constantes URL, USUARIO y CLAVE de
+     conexion/ConexionBD.java (por ejemplo, URL
+     jdbc:mysql://localhost:3306/terminal_buses, usuario root y clave
+     vacía; en el archivo actual están vacías).
+  4. Ejecutar:
+       mvnw.cmd javafx:run
+     (o ejecutar com.example.terminal.Launcher desde el IDE)
+
+Tests:
+  mvnw.cmd test
+  (7 tests: 5 de validación de Bus y 2 de ResumenHistorial; no
+  requieren MySQL)
+
+2. ARQUITECTURA (MVC + DAO)
+---------------------------
+Paquete base: com.example.terminal
+
+- MODELO (model/)
+  - Bus: record inmutable (patente, conductor, edadConductor, tipoMicro,
+    electrico); valida todo al crearse.
+  - TipoMicro: enum con las etiquetas visibles de cada tipo de micro.
+  - EventoHistorial: record con id, fecha, tipo, datos del bus.
+  - TipoEventoHistorial: enum REGISTRO, MODIFICACION, ELIMINACION.
+  - ResumenHistorial: record con los cuatro contadores y formatear().
+- PERSISTENCIA
+  - conexion/ConexionBD: clase exclusiva de conexión JDBC. Contiene las
+    constantes URL, USUARIO y CLAVE; getConnection() entrega una
+    Connection nueva por operación. Incluye main() para probar la conexión.
+  - dao/BusDAO: única clase de acceso a datos. Contiene el CRUD de buses
+    (INSERT, SELECT, UPDATE, DELETE), la inserción y consulta del
+    historial y el cálculo del resumen. Usa PreparedStatement y
+    transacciones.
+  - dao/PersistenciaException: envuelve SQLException para no filtrar
+    detalles JDBC al controlador.
+  - database/terminal_buses.sql: crea la base, las tablas buses e
+    historial_buses y siembra el historial inicial.
+- VISTA (resources/com/example/terminal/bus-view.fxml + CSS/Style.css)
+  - Vista declarativa JavaFX con dos pestañas: "Buses" e "Historial".
+  - No contiene lógica de negocio.
+- CONTROLADOR (controller/BusController.java)
+  - Recibe eventos de la vista, invoca BusDAO y actualiza tablas, filtros,
+    resumen, formulario y diálogos.
+  - Modo edición con el campo patenteEnEdicion (null = modo registro).
+  - Captura PersistenciaException y muestra el error sin cerrar la app.
+- Arranque: BusApplication / Launcher (ventana 920x720, mínimo 840x640).
+
+Flujo CRUD:
+  Vista (FXML) -> Controlador -> BusDAO -> ConexionBD -> MySQL
+  -> (transacción: buses + historial_buses) -> Controlador -> Vista.
+
+Flujo historial:
+  Controlador -> BusDAO -> ConexionBD -> MySQL (historial_buses y
+  COUNT de buses) -> EventoHistorial/ResumenHistorial -> Vista.
+
+Tabla buses:
+  id BIGINT AUTO_INCREMENT PK, patente VARCHAR(8) UNIQUE,
+  conductor VARCHAR(80), edad_conductor TINYINT (CHECK 18-75),
+  tipo_micro ENUM(MICRO_ORUGA, MICRO_CORTA, MICRO_ESTANDAR),
+  electrico BOOLEAN. El id conserva el orden de registro.
+
+Tabla historial_buses:
+  id BIGINT AUTO_INCREMENT PK, tipo_evento ENUM(REGISTRO, MODIFICACION,
+  ELIMINACION), patente, conductor, edad_conductor, tipo_micro,
+  electrico (copia del bus en ese momento), fecha_evento DATETIME.
+  Sin clave foránea a buses para conservar los eliminados.
+  Contadores: MODIFICACION = COUNT de eventos MODIFICACION; total de
+  buses = COUNT de eventos REGISTRO; eliminados = COUNT de eventos
+  ELIMINACION; registrados = COUNT(*) actual de buses.
+
+3. ÚLTIMOS CAMBIOS
+------------------
+- Simplificación de la arquitectura:
+  * Se eliminaron BusRepository, HistorialRepository, BusService y
+    HistorialDAO. El flujo queda:
+      Vista -> Controlador -> BusDAO -> ConexionBD -> MySQL.
+  * BusDAO reúne el CRUD de buses, los eventos del historial y el
+    resumen de contadores; el controlador usa una sola dependencia.
+  * Tests reducidos a 7: 5 de Bus (validaciones) y 2 de ResumenHistorial.
+- Simplificación interna (sin cambiar funcionalidad):
+  * BusDAO.buscar() arma el WHERE y asigna los parámetros en el mismo
+    método; se eliminó ejecutarConsulta y la lista auxiliar.
+  * BusController configura las columnas con configurarColumna(...);
+    agregar o quitar una columna de la tabla es una línea.
+- Historial de buses:
+  * Tabla historial_buses en database/terminal_buses.sql (con migración
+    de los buses existentes).
+  * EventoHistorial, TipoEventoHistorial y ResumenHistorial en model/.
+  * BusDAO registra REGISTRO, MODIFICACION (solo si hay cambios reales)
+    y ELIMINACION dentro de la misma transacción que la operación.
+  * Pestaña "Historial" con tabla de eventos, resumen con el formato
+    solicitado y botón "Actualizar historial".
+- Persistencia: ConexionBD con constantes URL/USUARIO/CLAVE y
+  getConnection(), dependencia mysql-connector-j 8.4.0.
+- Funcionalidad: edición de buses, filtros en vivo, edad 18-75,
+  eléctrica Sí/No.
+- Documentación: EXPLICACION_CODIGO.txt reescrito como guía corta de
+  defensa (ficha, arquitectura, recorrido del código, demo, preguntas
+  frecuentes y checklist); ARCHIVO_PROYECTO.txt y PROBLEMAS_REALES.txt
+  actualizados.

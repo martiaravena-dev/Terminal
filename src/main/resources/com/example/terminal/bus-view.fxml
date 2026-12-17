@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import java.net.URL?>
+
+<VBox spacing="12.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.terminal.controller.BusController">
+    <padding>
+        <Insets bottom="20.0" left="24.0" right="24.0" top="20.0"/>
+    </padding>
+
+    <stylesheets>
+        <URL value="@CSS/Style.css"/>
+    </stylesheets>
+
+    <Label styleClass="titulo" text="Registro de Buses"/>
+
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab text="Buses">
+            <content>
+                <VBox spacing="16.0">
+                    <padding>
+                        <Insets bottom="4.0" left="4.0" right="4.0" top="12.0"/>
+                    </padding>
+
+                    <GridPane hgap="12.0" vgap="10.0">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="110.0" prefWidth="120.0"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="Patente:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="patenteField" promptText="Ej: ABCD12"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Conductor:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="conductorField" promptText="Nombre completo del conductor"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Edad:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <TextField fx:id="edadField" promptText="Edad del conductor (18 a 75 años)" maxWidth="160.0"
+                                   GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="2"/>
+
+                        <Label text="Tipo de micro:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                        <ComboBox fx:id="tipoCombo" maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                        <Label text="¿Es electrico?" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                        <HBox alignment="CENTER_LEFT" spacing="16.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                            <RadioButton fx:id="electricoSiRadio" text="Si"/>
+                            <RadioButton fx:id="electricoNoRadio" text="No"/>
+                        </HBox>
+
+                        <Button fx:id="registrarButton" text="Registrar" onAction="#onRegistrar" defaultButton="true"
+                                styleClass="boton-primario"
+                                GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="5"/>
+                    </GridPane>
+
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Label text="Filtrar:"/>
+                        <TextField fx:id="filtroPatenteField" promptText="Buscar por patente" prefWidth="200.0"/>
+                        <ComboBox fx:id="filtroTipoCombo" promptText="Todos los tipos" prefWidth="170.0"/>
+                        <Button text="Limpiar filtros" onAction="#onLimpiarFiltros"/>
+                    </HBox>
+
+                    <TableView fx:id="busTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="patenteColumn" prefWidth="105.0" text="Patente"/>
+                            <TableColumn fx:id="conductorColumn" prefWidth="230.0" text="Conductor"/>
+                            <TableColumn fx:id="edadColumn" prefWidth="65.0" text="Edad"/>
+                            <TableColumn fx:id="tipoColumn" prefWidth="140.0" text="Tipo de micro"/>
+                            <TableColumn fx:id="electricoColumn" prefWidth="90.0" text="Eléctrica"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <Button text="Eliminar seleccionado" onAction="#onEliminar" styleClass="boton-secundario"/>
+                        <Button text="Editar seleccionado" onAction="#onEditar" styleClass="boton-secundario"/>
+                        <Button fx:id="cancelarEdicionButton" text="Cancelar edición" onAction="#onCancelarEdicion"
+                                visible="false" managed="false"/>
+                        <Label fx:id="statusLabel" style="-fx-text-fill: #2e7d32;" wrapText="true" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+            </content>
+        </Tab>
+
+        <Tab text="Historial">
+            <content>
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets bottom="4.0" left="4.0" right="4.0" top="12.0"/>
+                    </padding>
+
+                    <Label fx:id="resumenHistorialLabel" styleClass="resumen-historial" wrapText="true"
+                           maxWidth="Infinity"
+                           text="Modificaciones = 0 | total de buses = 0 | Buses eliminados = 0 | Buses actualmente registrados = 0"/>
+
+                    <TableView fx:id="historialTable" VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="No hay eventos en el historial."/>
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="fechaHistorialColumn" prefWidth="135.0" text="Fecha"/>
+                            <TableColumn fx:id="eventoHistorialColumn" prefWidth="105.0" text="Evento"/>
+                            <TableColumn fx:id="patenteHistorialColumn" prefWidth="85.0" text="Patente"/>
+                            <TableColumn fx:id="conductorHistorialColumn" prefWidth="175.0" text="Conductor"/>
+                            <TableColumn fx:id="edadHistorialColumn" prefWidth="55.0" text="Edad"/>
+                            <TableColumn fx:id="tipoHistorialColumn" prefWidth="120.0" text="Tipo de micro"/>
+                            <TableColumn fx:id="electricoHistorialColumn" prefWidth="75.0" text="Eléctrica"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                        <Button text="Actualizar historial" onAction="#onActualizarHistorial"
+                                styleClass="boton-secundario"/>
+                    </HBox>
+                </VBox>
+            </content>
+        </Tab>
+    </TabPane>
+</VBox>

@@ -1,0 +1,63 @@
+PROBLEMAS_REALES - Registro de Buses
+====================================
+
+Limitaciones y deuda técnica conocida:
+
+1. Dependencia de Laragon/MySQL: si el servidor no está iniciado, la base
+   no existe o las credenciales de ConexionBD son incorrectas, la
+   aplicación muestra un error y no carga buses ni historial. No hay
+   reintento ni reconexión automática.
+2. Credenciales en texto plano en las constantes de
+   conexion/ConexionBD.java (actualmente URL, USUARIO y CLAVE están
+   vacías y deben completarse para conectar). Cambiar de base de datos
+   exige recompilar; para producción habría que usar variables de entorno
+   o un gestor de secretos.
+3. Sin pool de conexiones: ConexionBD abre y cierra una Connection por
+   operación. La pestaña Historial abre dos conexiones por actualización
+   (lista y resumen). Es aceptable para una app de escritorio de un
+   usuario, pero ineficiente con consultas frecuentes o varios usuarios.
+4. El DAO no tiene tests automáticos: los 7 tests cubren las validaciones
+   de Bus y el formateo de ResumenHistorial. Probar BusDAO requiere MySQL
+   (o Testcontainers/H2 en modo MySQL, no configurado).
+5. El esquema se crea con un script manual; no hay migraciones
+   versionadas (Flyway/Liquibase). Cambiar columnas exige intervención
+   manual. El script usa CREATE TABLE IF NOT EXISTS, por lo que no
+   modifica tablas ya creadas.
+6. El id autoincremental no forma parte del record Bus. El modelo no
+   conoce el identificador de fila; se usa la patente como clave.
+7. Validación de patente genérica (5-8 caracteres alfanuméricos), no
+   adaptada a un país específico (formatos tipo ABCD12 o AB123CD).
+8. El filtro de patente es coincidencia parcial simple (LIKE con comodines
+   escapados), no tolera errores de tipeo ni ordena por relevancia; el
+   filtro de tipo es por selección exacta (sin multiselección).
+9. No hay ordenamiento por columna ni paginación para listas grandes, ni
+   para el historial (que además no tiene filtros por fecha, tipo o
+   patente y crece sin límite ni purga).
+10. Tests de UI y controlador ausentes (requeriría TestFX). El modo
+    edición y la pestaña Historial no están cubiertos por tests
+    automáticos.
+11. Los tipos de micro están fijos en el enum TipoMicro y en los ENUM de
+    las tablas; agregar uno nuevo requiere cambiar código y esquema.
+12. Requiere JDK 21+ (el pom compila con source/target 21 y JavaFX
+    21.0.6). Si el IDE usa un JDK anterior, la compilación fallará.
+13. Sin internacionalización: textos en español fijos en código y FXML.
+14. Dos instancias de la app podrían competir por la misma patente: la
+    restricción UNIQUE evita duplicados, pero no condiciones de carrera
+    de lectura-modificación. Las operaciones de escritura de BusDAO usan
+    transacciones y bloqueo FOR UPDATE sobre la fila editada/eliminada.
+15. El historial guarda una copia (snapshot) del bus en cada evento, no
+    un diff campo por campo ni la patente anterior cuando se edita la
+    patente. No hay deshacer ni restauración desde el historial.
+16. Semántica de contadores: "total de buses" cuenta eventos REGISTRO,
+    así que si se elimina un bus y se vuelve a registrar la misma
+    patente cuenta como un ingreso nuevo. La migración inicial solo crea
+    REGISTRO para los buses actuales sin evento REGISTRO previo; los
+    cambios hechos antes de existir el historial no se pueden reconstruir.
+17. El rango de edad del conductor (18-75 años) es una regla de negocio
+    asumida, no un requisito legal verificado. La conversión de texto a
+    entero (parsearEdad) vive en el controlador, no en el modelo.
+18. No se filtra por edad ni por eléctrica, y "eléctrica" es solo un
+    booleano (no hay autonomía, tipo de batería, etc.).
+19. Las fechas del historial se guardan como DATETIME local del servidor
+    MySQL y se muestran sin conversión de zona horaria; si la app y el
+    servidor están en zonas distintas, la hora mostrada puede variar.
